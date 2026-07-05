@@ -1,0 +1,14 @@
+scheduler.db
+*.db
+*.sqlite
+*.sqlite3
+
+.env
+*.log
+
+*.exe
+*.test
+bin/
+dist/
+
+.DS_Store 
