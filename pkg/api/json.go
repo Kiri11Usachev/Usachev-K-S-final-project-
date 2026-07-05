@@ -15,7 +15,14 @@ func writeJson(w http.ResponseWriter, data any) {
 }
 
 func writeError(w http.ResponseWriter, err error) {
-	writeJson(w, ErrorResp{
+	writeErrorStatus(w, http.StatusBadRequest, err)
+}
+
+func writeErrorStatus(w http.ResponseWriter, status int, err error) {
+	w.Header().Set("Content-Type", "application/json; charset=UTF-8")
+	w.WriteHeader(status)
+
+	_ = json.NewEncoder(w).Encode(ErrorResp{
 		Error: err.Error(),
 	})
 }

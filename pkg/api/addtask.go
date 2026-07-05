@@ -24,7 +24,7 @@ func taskHandler(w http.ResponseWriter, r *http.Request) {
 	case http.MethodDelete:
 		deleteTaskHandler(w, r)
 	default:
-		writeError(w, fmt.Errorf("unsupported method"))
+		writeErrorStatus(w, http.StatusMethodNotAllowed, fmt.Errorf("method not allowed"))
 	}
 }
 
@@ -32,18 +32,18 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	var task db.Task
 
 	if err := json.NewDecoder(r.Body).Decode(&task); err != nil {
-		writeError(w, err)
+		writeErrorStatus(w, http.StatusBadRequest, err)
 		return
 	}
 
 	if err := checkTask(&task); err != nil {
-		writeError(w, err)
+		writeErrorStatus(w, http.StatusBadRequest, err)
 		return
 	}
 
 	id, err := db.AddTask(&task)
 	if err != nil {
-		writeError(w, err)
+		writeErrorStatus(w, http.StatusInternalServerError, err)
 		return
 	}
 

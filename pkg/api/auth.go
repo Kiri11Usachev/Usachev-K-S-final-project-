@@ -6,11 +6,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"os"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 )
+
+var appPassword string
 
 type SignInRequest struct {
 	Password string `json:"password"`
@@ -21,14 +22,17 @@ type SignInResponse struct {
 	Error string `json:"error,omitempty"`
 }
 
+func SetPassword(password string) {
+	appPassword = password
+}
+
 func signinHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		writeError(w, fmt.Errorf("unsupported method"))
+		writeErrorStatus(w, http.StatusMethodNotAllowed, fmt.Errorf("method not allowed"))
 		return
 	}
 
-	password := os.Getenv("TODO_PASSWORD")
-	if password == "" {
+	if appPassword == "" {
 		writeError(w, fmt.Errorf("пароль не задан"))
 		return
 	}
@@ -36,20 +40,20 @@ func signinHandler(w http.ResponseWriter, r *http.Request) {
 	var req SignInRequest
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeError(w, err)
+		writeErrorStatus(w, http.StatusBadRequest, err)
 		return
 	}
 
-	if req.Password != password {
+	if req.Password != appPassword {
 		writeJson(w, SignInResponse{
 			Error: "Неверный пароль",
 		})
 		return
 	}
 
-	token, err := makeToken(password)
+	token, err := makeToken(appPassword)
 	if err != nil {
-		writeError(w, err)
+		writeErrorStatus(w, http.StatusInternalServerError, err)
 		return
 	}
 
@@ -60,8 +64,7 @@ func signinHandler(w http.ResponseWriter, r *http.Request) {
 
 func auth(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		password := os.Getenv("TODO_PASSWORD")
-		if password == "" {
+		if appPassword == "" {
 			next(w, r)
 			return
 		}
@@ -72,7 +75,7 @@ func auth(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 
-		if !validToken(cookie.Value, password) {
+		if !validToken(cookie.Value, appPassword) {
 			http.Error(w, "Authentication required", http.StatusUnauthorized)
 			return
 		}

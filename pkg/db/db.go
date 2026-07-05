@@ -38,14 +38,23 @@ func Init(dbFile string) error {
 		return err
 	}
 
-	DB = database
-
 	if install {
-		_, err = DB.Exec(schema)
+		_, err = database.Exec(schema)
 		if err != nil {
+			database.Close()
 			return err
 		}
 	}
 
+	DB = database
+
 	return nil
+}
+
+func Close() error {
+	if DB == nil {
+		return nil
+	}
+
+	return DB.Close()
 }

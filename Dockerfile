@@ -1,4 +1,4 @@
-FROM golang:latest AS builder
+FROM golang:1.26.4-alpine AS builder
 
 WORKDIR /app
 
@@ -9,7 +9,7 @@ COPY . .
 
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o scheduler .
 
-FROM ubuntu:latest
+FROM alpine:latest
 
 WORKDIR /app
 
@@ -21,6 +21,4 @@ RUN mkdir -p /data
 ENV TODO_PORT=7540
 ENV TODO_DBFILE=/data/scheduler.db
 
-EXPOSE 7540
-
-CMD ["./scheduler"]
+CMD ["./scheduler"] 

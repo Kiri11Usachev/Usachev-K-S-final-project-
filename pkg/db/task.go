@@ -8,6 +8,11 @@ import (
 	"time"
 )
 
+const (
+	dbDateFormat     = "20060102"
+	searchDateFormat = "02.01.2006"
+)
+
 type Task struct {
 	ID      string `json:"id"`
 	Date    string `json:"date"`
@@ -38,22 +43,27 @@ func Tasks(limit int, search string) ([]*Task, error) {
 	var rows *sql.Rows
 	var err error
 
-	if search == "" {
+	date, parseErr := time.Parse(searchDateFormat, search)
+
+	switch {
+	case search == "":
 		rows, err = DB.Query(`
 			SELECT id, date, title, comment, repeat
 			FROM scheduler
 			ORDER BY date
 			LIMIT ?
 		`, limit)
-	} else if date, parseErr := time.Parse("02.01.2006", search); parseErr == nil {
+
+	case parseErr == nil:
 		rows, err = DB.Query(`
 			SELECT id, date, title, comment, repeat
 			FROM scheduler
 			WHERE date = ?
 			ORDER BY date
 			LIMIT ?
-		`, date.Format("20060102"), limit)
-	} else {
+		`, date.Format(dbDateFormat), limit)
+
+	default:
 		pattern := "%" + search + "%"
 
 		rows, err = DB.Query(`

@@ -197,6 +197,11 @@ func lastDayOfMonth(date time.Time) int {
 }
 
 func nextDateHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
 	nowValue := r.FormValue("now")
 	dateValue := r.FormValue("date")
 	repeatValue := r.FormValue("repeat")
